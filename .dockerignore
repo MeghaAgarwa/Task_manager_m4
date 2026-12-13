@@ -1,2 +1,10 @@
 .venv/
 __pycache__/
+fastapi-backend/.venv/
+fastapi-backend/__pycache__/
+frontend/node_modules/
+frontend/.next/
+nestjs-backend/node_modules/
+nestjs-backend/dist/
+.git
+.env

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager - Login</title>
+    <!-- Tailwind CSS CDN Link -->
+    
+    <link rel="stylesheet" href="https://unpkg.com@^2/dist/tailwind.min.css">
+</head>
+<body class="bg-slate-900 flex items-center justify-center h-screen w-screen p-4">
+
+    <!-- Login Card Container -->
+    <main class="w-full max-w-md bg-slate-800 border border-slate-700 rounded-2xl shadow-xl p-8 transition-all duration-300 hover:border-indigo-500">
+        
+        <!-- Header Section -->
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-extrabold text-white tracking-tight">Welcome Back</h1>
+            <p class="text-slate-400 text-sm mt-2">Log in to manage your system workflow orchestrator</p>
+        </div>
+
+        <!-- HTML Form Element -->
+        <form class="space-y-6">
+            
+            <!-- Email Input Group -->
+            <div>
+                <label for="email" class="block text-sm font-semibold text-slate-300 mb-2">Email Address</label>
+                <input 
+                    type="email" 
+                    id="email" 
+                    placeholder="name@company.com" 
+                    required
+                    class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-500 outline-none transition-all duration-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                >
+            </div>
+
+            <!-- Password Input Group -->
+            <div>
+                <div class="flex justify-between items-center mb-2">
+                    <label for="password" class="text-sm font-semibold text-slate-300">Password</label>
+                    <a href="#" class="text-xs font-medium text-indigo-400 hover:text-indigo-300 transition-colors">Forgot password?</a>
+                </div>
+                <input 
+                    type="password" 
+                    id="password" 
+                    placeholder="••••••••" 
+                    required
+                    class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-500 outline-none transition-all duration-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                >
+            </div>
+
+            <!-- Submit Button -->
+            <button 
+                type="submit" 
+                class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-xl py-3 shadow-lg shadow-indigo-600/20 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0"
+            >
+                Sign In
+            </button>
+        </form>
+
+        <!-- Footer Link -->
+        <p class="text-center text-slate-400 text-xs mt-6">
+            Don't have an account? 
+            <a href="#" class="font-semibold text-indigo-400 hover:text-indigo-300 transition-colors">Contact an Administrator</a>
+        </p>
+    </main>
+
+</body>
+</html>
