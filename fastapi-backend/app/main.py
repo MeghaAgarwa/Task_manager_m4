@@ -121,13 +121,15 @@ def register_user(user_in: UserCreate, db: Session = Depends(get_db)):
 
 @app.post("/auth/login", response_model=Token)
 def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
+    
     # OAuth2PasswordRequestForm maps credentials to form_data.username and form_data.password
     user = db.query(User).filter(User.email == form_data.username).first()
+    
     # Check if the user exists and the password is correct
     if not user or not user.hashed_password or not pwd_context.verify(form_data.password, user.hashed_password):
         raise HTTPException(status_code=401, detail="Invalid credentials")
+    
     # After validation, create a JWT token for the user
-
     expire = datetime.now(timezone.utc) + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     token_payload = { "sub": user.email, "exp": expire}
     encoded_jwt = jwt.encode(token_payload, settings.JWT_SECRET, algorithm=settings.JWT_ALGORITHM)
@@ -178,6 +180,8 @@ def get_all_tasks(current_user: User = Depends(get_current_user), db: Session = 
     
     # Filter the query by current_user.id 
     tasks = db.query(Task).filter(Task.owner_id == current_user.id)
+    if not tasks:
+        raise HTTPException(status_code=404, detail="No tasks found for the current user")
     print(tasks)
     return paginate(tasks)
 

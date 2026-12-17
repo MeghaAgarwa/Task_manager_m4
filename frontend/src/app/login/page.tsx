@@ -12,7 +12,7 @@ export default function LoginPage(){
   async function handleLogin(e: React.SubmitEvent<HTMLFormElement>){
     e.preventDefault();
     try{
-      const response = await fetch('http://localhost:8000/auth/login',{
+      const response = await fetch('api/auth/login',{ //we send the request to the intermediary route we created in route.ts
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({email,password})
@@ -21,15 +21,13 @@ export default function LoginPage(){
       const data = await response.json();
 
       if(!response.ok){
-        throw new Error(data.detail || 'Login failed');
+        throw new Error(data.detail || 'Login failed');     //detail property set in main.py in fastapi backend
       }
-      console.log('User logged in successfully:',data.access_token);
-      
-      //router.push('/dashboard');
+      //console.log('User logged in successfully:',data.access_token);//test
+      router.push('/dashboard');
     }
     catch(err){
-      console.error('Error logging in user:',err);
-      setError(err instanceof Error ? err.message:'Error logging in user:');
+      setError(err instanceof Error ? err.message:'Something went wrong');
     }
   }
 

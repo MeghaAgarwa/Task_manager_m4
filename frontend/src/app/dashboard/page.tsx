@@ -1,70 +1,114 @@
-import { Suspense } from "react";
-import { cacheLife } from 'next/cache';
+import React, { Suspense } from "react";
+import { cookies } from 'next/headers';
+import { redirect } from "next/navigation";
+import LoadingPage from "./loading";
+import Link from "next/link";
 
 type Task = {
   id: number;
   title: string;
   description: string;
-  isCompleted: boolean;
+  is_completed: boolean;
   priority: string;
-  dueDate: Date;
+  created_at: Date;
   owner_id: number
 }
 
-async function getTasks(){ // by defualt async function returns a promise
-  try {
-    const response = await fetch('http://localhost:8000/');
-    //const response = await fetch('http://localhost:8000/tasks/'); //Unlike browser fetch(), server-side fetch() does not automatically resolve relative URLs against your website’s origin. that's why we give full url here
-    if (!response.ok) {
-      throw new Error(`Failed to fetch tasks: ${response.status}: ${response.statusText}`);
+type TaskResponse = {
+  items: Task[];
+  total: number;
+  page: number;
+  size: number;
+  pages: number;
+};
+
+async function getTasks(): Promise<TaskResponse> { // by defualt async function returns a promise
+  
+  // Get token from HttpOnly cookie
+  const cookieStore = await cookies();
+  const token = cookieStore.get("access_token")?.value;
+
+  if(!token){
+    redirect("/login")
+      }
+
+  //await new Promise((resolve)=> setTimeout(resolve, 5000)); // Simulate a delay for suspense fallback
+  
+  const response = await fetch('http://localhost:8000/tasks/',{ //Unlike browser fetch(), server-side fetch() does not automatically resolve relative URLs against your website’s origin. that's why we give full url here
+    headers:{
+      'Authorization': `Bearer ${token}`
     }
-    return await response.text();     //using await here to resolve the promise into json before catch block
-}
-  catch (error) {
-    console.error('Error fetching tasks:', error);
-    return [];
-}
+  });
+
+  if(response.status === 401){
+    redirect("/login")
+  }
+  
+  if (!response.ok) {
+    throw new Error(`Failed to fetch tasks: ${response.status}: ${response.statusText}`);
+  }
+      
+  const data:TaskResponse = await response.json();
+  return data;
 }
 
-async function DashboardPage() {
-  'use cache';              // becomes Included in the static shell
-  cacheLife('hours');
-  const response = await getTasks();
-  
+async function Dashboard() {
+
+  const data = await getTasks();
+  const tasks = data.items;
+  const pendingTasks = tasks.filter((task) => !task.is_completed);
+  const completedTasks = tasks.filter((task) => task.is_completed);
+
+
+
   return (
-    <main>
-      <h1>Dashboard</h1>
-      <p>Message: {response}</p>
+    <main className="p-8">
+      <h1 className="text-3xl font-bold">
+        Welcome to  Task Manager
+      </h1>
+      <div className="my-6 space-y-2">
+        <p>Total Tasks: {data.total}</p>
+  
+        <p>Pending Tasks: {pendingTasks.length}</p>
+        <p>Completed Tasks: {completedTasks.length}</p>
+      <h2 className="mb-4 text-xl font-semibold">Your Tasks</h2> 
+        {tasks.map((task) =>(
+            <li key = {task.id}> Title: {task.title} 
+            <p>Detail: {task.description}</p> 
+            <p>Priority: {task.priority}</p>
+            <p>Status: {task.is_completed?"Completed":"Pending"}</p>
+            </li>
+          ))}
+      <Link href="/dashboard/tasks/create">
+      Go to Create Task</Link>
+      </div>
+      
+      
     </main>
-  )
+  );
+
 }
+
+export default async function DashboardPage() {
+
+  return (
+
+    <main>
+        <h1>Dashboard</h1>
+        <Suspense fallback={<LoadingPage />}> 
+        <Dashboard />
+        </Suspense>
+    </main>
+  
+  )
+} 
 // when cacheComponents: true, 
 // every async/dynamic piece of a route must either be cached with 'use cache' (to become part of the static shell) 
 // or wrapped in <Suspense> (to stream at runtime).
-export default function Dashboard(){
-  return(
-    
-    <DashboardPage />
-    
-  )
-}
 
 
-
-
-
-/* export default async function DashboardPage() {
-  const tasks: Task[] = await getTasks();
-  const pendingTasks = tasks.filter((task) => !task.isCompleted);
-  const completedTasks = tasks.filter((task) => task.isCompleted);
-  return (
-    <main>
-      <h1>Dashboard</h1>
-      <p>Pending Tasks: {pendingTasks.length}</p>
-      <p>Completed Tasks: {completedTasks.length}</p>
-    </main>
-  )
-} */
+//we can also put this component in a separate file loading.tsx parallel to page.tsx and import it
+ 
 
 
 
